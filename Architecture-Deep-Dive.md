@@ -1,10 +1,10 @@
-# 架构详解 · Wiki
+# 架构详解
 
-> **Architecture Deep Dive** — V4L2 capture → MPP decode → DMA-BUF → Mali OpenCL warp (`clImportMemoryARM`) → RGA output.
+处理链路为 V4L2 采集、MPP 解码、DMA-BUF 传递、Mali OpenCL warp（`clImportMemoryARM`）和 RGA 输出。
 
 ---
 
-## 总体数据流 / Data flow
+## 总体数据流
 
 单路处理链路如下，全程以 DMA-BUF 句柄在组件间传递，避免 CPU 侧拷贝：
 
@@ -28,7 +28,7 @@ RGB DMA-BUF（无头基准中仅统计 FPS；窗口模式下显示）
 
 ---
 
-## V4L2 采集 / V4L2 capture
+## V4L2 采集
 
 `v4l2_streaming.cpp` 负责每实例的私有采集：
 
@@ -41,7 +41,7 @@ RGB DMA-BUF（无头基准中仅统计 FPS；窗口模式下显示）
 
 ---
 
-## MPP MJPEG 硬解 / MPP decode
+## MPP MJPEG 硬解
 
 `mpp.cpp` 用同步模式解码：`mpp_init(MPP_CTX_DEC, MPP_VIDEO_CodingMJPEG)`，输出格式固定 `MPP_FMT_YUV420SP`（NV12）。
 
@@ -53,7 +53,7 @@ RGB DMA-BUF（无头基准中仅统计 FPS；窗口模式下显示）
 
 ---
 
-## DMA-BUF 与 CMA heap / DMA-BUF & CMA
+## DMA-BUF 与 CMA heap
 
 `dma_alloc.cpp`（源自 Rockchip RGA samples，Apache-2.0）封装 `dma_heap` 分配：
 
@@ -64,11 +64,11 @@ RGB DMA-BUF（无头基准中仅统计 FPS；窗口模式下显示）
 
 ---
 
-## Mali GPU OpenCL warp / OpenCL warp
+## Mali GPU OpenCL warp
 
 `warp_pipe.cpp` 是 Worker 核心。OpenCL 上下文选择 `CL_DEVICE_TYPE_GPU`（Mali），命令队列用 `clCreateCommandQueueWithProperties`。
 
-**零拷贝导入**是重点——用 Mali 私有扩展 `clImportMemoryARM`，而非 `clCreateBuffer` 拷贝：
+零拷贝导入使用 Mali 私有扩展 `clImportMemoryARM`，而非 `clCreateBuffer` 拷贝：
 
 ```c
 cl_import_properties_arm props[] = {
@@ -87,7 +87,7 @@ cl_mem dst_cl = clImportMemoryARM(ctx, CL_MEM_READ_WRITE, props, &dst_fd,  NV12_
 
 ---
 
-## RGA 颜色转换 / RGA convert
+## RGA 颜色转换
 
 `rga_convert()` 用 `im2d` 显式 API 把 warp 后的 NV12 转成 BGR：
 
@@ -101,7 +101,7 @@ RGB 输出落在 CMA DMA-BUF `rgb_fd` 上；窗口模式下由 `cv::Mat(H, W, CV
 
 ---
 
-## Worker 与 bench 的关系 / Worker vs. bench
+## Worker 与 bench 的关系
 
 | 组件 | 职责 |
 |---|---|

@@ -1,12 +1,12 @@
-# 常见问题 · Wiki
+# 常见问题
 
-> **FAQ & Troubleshooting** — Mali headers, `clImportMemoryARM` link failure, dma-heap, and camera format mismatch.
+本页汇总 Mali 头文件、`clImportMemoryARM` 链接、dma-heap 和相机格式等常见问题。
 
 ---
 
 排查前先跑 `make check-libs`：它能一次性区分「链接库选错」与「头文件缺失」两类问题，节省定位时间。
 
-## Mali 头文件缺失 / Missing Mali headers
+## Mali 头文件缺失
 
 **现象**：编译报 `clImportMemoryARM was not declared`、`cl_import_properties_arm was not declared`。
 
@@ -15,12 +15,12 @@
 **处理**：
 
 1. 安装 Mali OpenCL SDK 或板端 libmali 包的头文件；
-2. 确认 Mali 头文件在编译包含路径中（仓库 `Makefile` 的 `CPPFLAGS` 为 `-I. -I/usr/local/include -I/usr/include/opencv4`；若头文件装在 `/usr/include/mali` 等非默认路径，需在 `CPPFLAGS` 追加 `-I<该路径>`）；
+2. 确认 `Makefile` 的 `CPPFLAGS` 含 `-I/usr/include/mali`（默认路径，完整为 `-I. -I/usr/local/include -I/usr/include/opencv4 -I/usr/include/mali`），若装在别处则同步修改该路径；
 3. 确认 `warp_pipe.h` 里 `#define CL_TARGET_OPENCL_VERSION 300` 后包含 `<CL/cl_ext.h>`。
 
 ---
 
-## clImportMemoryARM 链接失败 / clImportMemoryARM link failure
+## clImportMemoryARM 链接失败
 
 **现象**：编译通过但链接报 `undefined reference to clImportMemoryARM`，或运行时提示符号缺失。
 
@@ -37,7 +37,7 @@
 
 ---
 
-## dma-heap 不可用 / dma-heap unavailable
+## dma-heap 不可用
 
 **现象**：运行报 `open dma_heap: No such file or directory` 或 `Permission denied`。
 
@@ -54,7 +54,7 @@
 
 ---
 
-## 相机格式不符 / Camera format mismatch
+## 相机格式不符
 
 **现象**：启动报 `camera did not accept a valid MJPEG capture format`，或解码/缓冲尺寸异常。
 
@@ -68,7 +68,7 @@
 
 ---
 
-## 其它常见问题 / Other issues
+## 其他常见问题
 
 | 现象 | 处理 |
 |---|---|

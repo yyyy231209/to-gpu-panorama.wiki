@@ -1,10 +1,10 @@
-# 软件环境 · Wiki
+# 软件环境
 
-> **Software Setup** — Mali OpenCL headers + libmali-x11 driver, Rockchip MPP, RGA (libim2d), OpenCV4, dma_heap.
+项目依赖 Mali OpenCL 头文件与 libmali-x11 驱动、Rockchip MPP、RGA（libim2d）、OpenCV 4 和 dma_heap。
 
 ---
 
-## 依赖总览 / Overview
+## 依赖总览
 
 | 依赖 | 包 / 来源 | 关键产物 |
 |---|---|---|
@@ -17,11 +17,11 @@
 
 ---
 
-## Mali OpenCL 头文件与 libmali-x11 / Mali OpenCL
+## Mali OpenCL 头文件与 libmali-x11
 
-这是本工程**最关键**的依赖：`warp_pipe.h` 使用了 ARM Mali 私有扩展 `clImportMemoryARM` 与 `cl_import_properties_arm`。这两个声明**只存在于 Mali 提供的 `CL/cl_ext.h`**，通用 Khronos 头不含，编译会报 `clImportMemoryARM was not declared`。
+`warp_pipe.h` 使用 ARM Mali 私有扩展 `clImportMemoryARM` 与 `cl_import_properties_arm`。这两个声明只存在于 Mali 提供的 `CL/cl_ext.h`，通用 Khronos 头不含，缺少对应头文件时会报 `clImportMemoryARM was not declared`。
 
-- 头文件需在编译包含路径中：仓库 `Makefile` 的 `CPPFLAGS` 为 `-I. -I/usr/local/include -I/usr/include/opencv4`；若 Mali 头文件安装在非默认路径（如 `/usr/include/mali`），需在 `CPPFLAGS` 追加 `-I<该路径>`。
+- 头文件默认安装路径 `/usr/include/mali`，由 `Makefile` 的 `CPPFLAGS` 指定：`-I. -I/usr/local/include -I/usr/include/opencv4 -I/usr/include/mali`；若装在别处需同步修改 `CPPFLAGS`。
 - 驱动库固定在 `/usr/lib/aarch64-linux-gnu/libmali-x11/libOpenCL.so.1`，其 SONAME 是 `libmali.so.1`。
 - **不能**链接通用 ICD loader `/lib/aarch64-linux-gnu/libOpenCL.so.1`，否则缺少 `clImportMemoryARM`（导入 DMA-BUF 必需）。
 
@@ -34,7 +34,7 @@ Mali OpenCL link check: OK
 
 ---
 
-## Rockchip MPP / MPP
+## Rockchip MPP
 
 ```bash
 sudo apt install librockchip-mpp-dev
@@ -44,7 +44,7 @@ sudo apt install librockchip-mpp-dev
 
 ---
 
-## RGA（librga / libim2d）/ RGA
+## RGA（librga / libim2d）
 
 ```bash
 sudo apt install librga-dev
@@ -54,7 +54,7 @@ sudo apt install librga-dev
 
 ---
 
-## OpenCV 4 / OpenCV4
+## OpenCV 4
 
 ```bash
 sudo apt install libopencv-dev
@@ -66,7 +66,7 @@ sudo apt install libopencv-dev
 
 ---
 
-## dma_heap（CMA）/ dma_heap
+## dma_heap（CMA）
 
 内核需开启 DMA-BUF heap 并挂载 CMA heap，程序运行依赖 `/dev/dma_heap/cma-uncached`：
 
@@ -75,7 +75,7 @@ sudo apt install libopencv-dev
 
 ---
 
-## 安装命令汇总 / Install summary
+## 安装命令汇总
 
 ```bash
 # MPP 硬解

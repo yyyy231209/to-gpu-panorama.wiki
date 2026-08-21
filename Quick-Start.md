@@ -1,10 +1,10 @@
-# 快速开始 · Wiki
+# 快速开始
 
-> **Quick Start** — build with `make`, run the `warp_pipe_bench` headless benchmark, and read the FPS output.
+本页说明如何使用 `make` 构建项目、运行 `warp_pipe_bench` 无头基准并查看 FPS 输出。
 
 ---
 
-## 前置条件 / Prerequisites
+## 前置条件
 
 在 RK3588 板端（aarch64 Linux）上构建与运行，需要先具备以下环境（详见 [Software-Setup](Software-Setup)）：
 
@@ -19,7 +19,7 @@
 
 ---
 
-## 构建 / Build
+## 构建
 
 ```bash
 cd to-gpu-panorama
@@ -42,7 +42,7 @@ Mali OpenCL link check: OK
 
 ---
 
-## 无头基准运行 / Headless benchmark
+## 无头基准运行
 
 程序使用 `/dev/dma_heap/cma-uncached`，当前需 `sudo`：
 
@@ -62,7 +62,7 @@ sudo ./warp_pipe_bench /dev/video21 /dev/video23 /dev/video25 /dev/video27
 
 ---
 
-## 输入约束 / Input constraints
+## 输入约束
 
 - 相机必须输出 **1280x720 MJPEG**。
 - 代码中 `W`/`H`/`STRIDE`（1280×720）、`NV12_SIZE` 与 remap 表尺寸均硬编码为 1280×720，MPP 解码器也固定为 MJPEG。
@@ -70,7 +70,7 @@ sudo ./warp_pipe_bench /dev/video21 /dev/video23 /dev/video25 /dev/video27
 
 ---
 
-## 期望输出 / Expected output
+## 输出说明
 
 启动后依次看到采集格式回读信息与基准统计：
 

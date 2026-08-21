@@ -1,10 +1,10 @@
-# 性能调优 · Wiki
+# 性能调优
 
-> **Performance Tuning** — GPU warp vs CPU, reading benchmark numbers, and FPS optimization directions.
+本页对比 CPU 与 GPU warp，说明基准数据的读法和 FPS 调优方向。
 
 ---
 
-## GPU warp 对比 CPU / GPU vs CPU
+## GPU warp 与 CPU warp 对比
 
 本工程是全景拼接演进序列的第 2 代：把最耗时的图像变换（warp）从第 1 代的纯 CPU 搬移到 Mali GPU。
 
@@ -14,11 +14,11 @@
 | 数据通路 | 通常需 CPU 侧回读/拷贝 | `clImportMemoryARM` 直接导入 DMA-BUF，零拷贝 |
 | 单帧规模 | 1280×720 = 92 万像素串行/受限并行 | 每像素一个工作项，一次 `NDRange` 并行 |
 
-优势的关键在于**零拷贝**：MPP 硬解输出的 NV12 DMA-BUF 通过 `clImportMemoryARM` 直接交给 GPU，无需 CPU 拷贝或回读；warp 输出同样落回 DMA-BUF，再由 RGA 转 BGR。
+该数据通路采用**零拷贝**：MPP 硬解输出的 NV12 DMA-BUF 通过 `clImportMemoryARM` 直接交给 GPU，无需 CPU 拷贝或回读；warp 输出同样落回 DMA-BUF，再由 RGA 转 BGR。
 
 ---
 
-## bench 数据解读 / Reading the benchmark
+## 基准数据解读
 
 `run_bench()` 每 30 帧打印一次统计：
 
@@ -38,7 +38,7 @@
 
 ---
 
-## 零拷贝链路 / Zero-copy path
+## 零拷贝链路
 
 链路中 DMA-BUF 句柄全程传递、不落地拷贝：
 
@@ -52,7 +52,7 @@ V4L2 MJPEG DMA-BUF → mpp_buffer_import → MPP 解码 NV12
 
 ---
 
-## FPS 优化方向 / Tuning directions
+## FPS 调优方向
 
 基于当前实现的可观测特征：
 
