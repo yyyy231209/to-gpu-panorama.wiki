@@ -1,7 +1,7 @@
 # RK3588 GPU 全景变换 · Wiki
 
 > **Panorama Stitching Evolution Gen2 — Mali GPU OpenCL Warp Worker**
-> 相机 MJPEG → MPP 硬解 → Mali GPU OpenCL warp（clImportMemoryARM 零拷贝）→ 输出，单路 warp Worker。
+> 相机 MJPEG → MPP 硬解 → Mali GPU OpenCL warp（clImportMemoryARM 零拷贝）→ RGA 转 BGR 输出，单路 warp Worker。
 
 ---
 
@@ -19,14 +19,14 @@
 
 ## 快速开始 / Quick Start
 
-构建与运行以仓库 `README.md` 为准：
+构建与运行的完整步骤见 [Quick-Start](Quick-Start)，核心命令：
 
 ```bash
 make
-./warp_pipe_bench
+sudo ./warp_pipe_bench /dev/video21
 ```
 
-注意：代码使用 `clImportMemoryARM` / `cl_import_properties_arm` 等 **ARM Mali 私有扩展**，需安装 Mali OpenCL 头文件与 libmali-x11 驱动库（详见 `README.md`「环境依赖」与 `Makefile` 注释）。
+注意：代码使用 `clImportMemoryARM` / `cl_import_properties_arm` 等 **ARM Mali 私有扩展**，需安装 Mali OpenCL 头文件与 libmali-x11 驱动库（详见 [Software-Setup](Software-Setup)）；运行需 `sudo`（使用 `/dev/dma_heap/cma-uncached`）。
 
 ---
 
@@ -34,20 +34,23 @@ make
 
 | 主题 | 位置 |
 |---|---|
-| 构建与运行 | `README.md`「构建 / 运行」 |
-| Remap 表生成（map_x/map_y.bin） | `README.md`「Remap 表生成」 |
-| 环境依赖与 Mali 头文件 | `README.md`「环境依赖」 |
-| 输入约束（1280×720 MJPEG） | `README.md`「输入约束」 |
+| 构建与运行 | [Quick-Start](Quick-Start) |
+| 输入约束（1280×720 MJPEG） | [Quick-Start - 输入约束](Quick-Start) |
+| 环境依赖与 Mali 头文件 | [Software-Setup](Software-Setup) |
+| Remap 表（map_x/map_y.bin）格式与生成 | [Remap-Guide](Remap-Guide) |
+| 架构详解 | [Architecture-Deep-Dive](Architecture-Deep-Dive) |
+| 性能调优 | [Performance-Tuning](Performance-Tuning) |
+| 常见问题 | [FAQ-and-Troubleshooting](FAQ-and-Troubleshooting) |
 
 ---
 
 ## 相关仓库 / Related
 
-- [from-cpu-panorama](https://github.com/yyyy231209/from-cpu-panorama) — 第 1 代纯 CPU
-- [zero-copy-vpu-gpu-rga-stitch](https://github.com/yyyy231209/zero-copy-vpu-gpu-rga-stitch) — 第 3 代零拷贝
+- `from-cpu-panorama` — 第 1 代纯 CPU
+- `zero-copy-vpu-gpu-rga-stitch` — 第 3 代零拷贝
 
 ---
 
 ## 许可 / License
 
-MIT。其中 `dma_alloc.h/.cpp` 源自 Rockchip RGA samples，为 Apache-2.0 许可，详见 `NOTICE`。
+MIT。其中 `dma_alloc.h/.cpp` 源自 Rockchip RGA samples，为 Apache-2.0 许可，详见 `README.md`「许可」与 `LICENSE`。
